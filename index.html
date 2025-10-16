@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantumTrade Pro | AI Trading Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --secondary: #0f172a;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --success: #10b981;
+            --success-dark: #059669;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --warning: #f59e0b;
+            --warning-dark: #d97706;
+            --info: #3b82f6;
+            --border: #334155;
+            --card-bg: rgba(30, 41, 59, 0.95);
+            --sidebar-width: 280px;
+            --gradient-primary: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+            --gradient-success: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            --gradient-danger: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+            --gradient-warning: linear-gradient(135deg, var(--warning) 0%, #d97706 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Inter', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--secondary) 0%, #1e1b4b 100%);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            z-index: 100;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            padding: 0 25px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 25px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .logo p {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .nav-links li {
+            padding: 14px 25px;
+            margin: 4px 0;
+            border-radius: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-links li:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--primary);
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+
+        .nav-links li:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-links li.active {
+            background: rgba(37, 99, 235, 0.15);
+        }
+
+        .nav-links li.active:before {
+            transform: scaleY(1);
+        }
+
+        .nav-links i {
+            margin-right: 14px;
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .nav-links li.active i {
+            color: var(--primary-light);
+        }
+
+        .nav-links span {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .user-section {
+            padding: 20px 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        }
+
+        .user-info h3 {
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .user-info p {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .user-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            margin-left: auto;
+            position: relative;
+        }
+
+        .user-status:after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid var(--success);
+            top: -4px;
+            left: -4px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 1; }
+            70% { transform: scale(1.5); opacity: 0; }
+            100% { transform: scale(0.8); opacity: 0; }
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            background: rgba(15, 23, 42, 0.3);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .header h2 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--light) 0%, #c7d2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn {
+            background: rgba(30, 41, 59, 0.8);
+            color: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 25px;
+        }
+
+        .col-span-8 {
+            grid-column: span 8;
+        }
+
+        .col-span-4 {
+            grid-column: span 4;
+        }
+
+        .col-span-6 {
+            grid-column: span 6;
+        }
+
+        @media (max-width: 1400px) {
+            .col-span-8 {
+                grid-column: span 12;
+            }
+            
+            .col-span-4 {
+                grid-column: span 12;
+            }
+            
+            .col-span-6 {
+                grid-column: span 12;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .logo-text, .nav-links span, .user-info {
+                display: none;
+            }
+            
+            .logo {
+                justify-content: center;
+                padding: 0 0 25px;
+            }
+            
+            .logo-icon {
+                margin-right: 0;
+            }
+            
+            .nav-links li {
+                justify-content: center;
+                padding: 16px 0;
+            }
+            
+            .nav-links i {
+                margin-right: 0;
+                font-size: 20px;
+            }
+            
+            .user-section {
+                justify-content: center;
+                padding: 20px 0;
+            }
+            
+            .user-avatar {
+                margin-right: 0;
+            }
+            
+            .header-controls {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+            
+            .header h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: fit-content;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Signal Card */
+        .signal-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .signal-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .signal-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .signal-pill {
+            padding: 18px 35px;
+            border-radius: 50px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            text-align: center;
+            flex: 1;
+            margin: 0 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .signal-pill:after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(255,255,255,0.1), transparent);
+            pointer-events: none;
+        }
+
+        .signal-buy {
+            background: var(--gradient-success);
+            color: white;
+            animation: pulse-glow 2s infinite;
+        }
+
+        .signal-sell {
+            background: var(--gradient-danger);
+            color: white;
+            animation: pulse-glow 2s infinite;
+        }
+
+        .signal-hold {
+            background: var(--gradient-warning);
+            color: white;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.8); }
+            100% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+        }
+
+        .confidence-meter {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .confidence-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .meter {
+            flex: 1;
+            height: 14px;
+            background: var(--dark);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .meter-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--danger) 0%, var(--warning) 50%, var(--success) 100%);
+            transition: width 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+            position: relative;
+        }
+
+        .meter-fill:after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Chart Container */
+        .chart-container {
+            height: 320px;
+            position: relative;
+        }
+
+        /* Risk Controls */
+        .risk-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .risk-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .risk-item:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .risk-label {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .risk-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Market Data */
+        .market-data {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .data-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .data-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .data-label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        /* Toggle Switch */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toggle {
+            position: relative;
+            display: inline-block;
+            width: 54px;
+            height: 28px;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--dark);
+            transition: .4s;
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 3px;
+            background: var(--light);
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        input:checked + .slider {
+            background: var(--success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            position: relative;
+        }
+
+        .status-dot:after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid var(--success);
+            top: -5px;
+            left: -5px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.offline {
+            background: var(--danger);
+        }
+
+        .status-dot.offline:after {
+            border-color: var(--danger);
+        }
+
+        /* Voice Alert */
+        .voice-alert {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: all 0.3s;
+        }
+
+        .voice-alert:hover {
+            background: rgba(59, 130, 246, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .voice-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--info);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4);
+        }
+
+        .voice-text {
+            flex: 1;
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+
+        /* Performance Metrics */
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .metric {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .metric:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-3px);
+        }
+
+        .metric-value {
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        /* Market Overview */
+        .market-overview {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .market-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+        }
+
+        .market-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 12px 10px;
+        }
+
+        .market-name {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .market-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .market-value {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .positive {
+            color: var(--success);
+        }
+
+        .negative {
+            color: var(--danger);
+        }
+
+        /* Strategy Info */
+        .strategy-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .strategy-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .strategy-desc {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .strategy-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-3px);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        /* Footer / Disclaimer */
+        .disclaimer {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+            margin-top: 25px;
+            line-height: 1.6;
+        }
+
+        .warning {
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        /* Real-time Activity */
+        .activity-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            transition: all 0.3s;
+        }
+
+        .activity-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .activity-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .activity-buy {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .activity-sell {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .activity-info {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        /* Page Content */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        /* Settings Page */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .setting-group {
+            margin-bottom: 25px;
+        }
+
+        .setting-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px 15px;
+            color: var(--light);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Trade Execution */
+        .trade-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .trade-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .trade-summary {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Market Analysis */
+        .analysis-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: var(--primary);
+        }
+
+        .analysis-content {
+            display: none;
+        }
+
+        .analysis-content.active {
+            display: block;
+        }
+
+        /* Trade History */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .history-table th, .history-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .history-table th {
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        /* Strategy Library */
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .strategy-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .strategy-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-5px);
+        }
+
+        /* Portfolio */
+        .portfolio-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .portfolio-chart {
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        /* Screen Share Modal - Mobile Optimized */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            width: 100%;
+            max-width: 95vw;
+            max-height: 90vh;
+            overflow: auto;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-modal {
+            background: var(--danger);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .screen-share-container {
+            width: 100%;
+            height: 60vh;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #screenShareVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .screen-share-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            color: #94a3b8;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .screen-share-placeholder i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .screen-share-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mobile-instructions {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .mobile-instructions h4 {
+            color: var(--info);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Mobile-specific adjustments */
+        @media (max-width: 768px) {
+            .modal-content {
+                padding: 20px;
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 0;
+            }
+            
+            .screen-share-container {
+                height: 50vh;
+            }
+            
+            .screen-share-controls {
+                flex-direction: column;
+            }
+            
+            .screen-share-controls .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .trade-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-controls .btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .signal-pill {
+                padding: 15px 20px;
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 15px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .header h2 {
+                font-size: 1.3rem;
+            }
+            
+            .confidence-value {
+                font-size: 1.8rem;
+            }
+            
+            .signal-pill {
+                padding: 12px 15px;
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>QuantumTrade Pro</h1>
+                    <p>AI TRADING ASSISTANT</p>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-page="dashboard"><i class="fas fa-chart-line"></i> <span>Dashboard</span></li>
+                <li data-page="trade"><i class="fas fa-exchange-alt"></i> <span>Trade Execution</span></li>
+                <li data-page="analysis"><i class="fas fa-chart-bar"></i> <span>Market Analysis</span></li>
+                <li data-page="settings"><i class="fas fa-cog"></i> <span>Settings</span></li>
+                <li data-page="history"><i class="fas fa-history"></i> <span>Trade History</span></li>
+                <li data-page="strategies"><i class="fas fa-book"></i> <span>Strategy Library</span></li>
+                <li data-page="portfolio"><i class="fas fa-wallet"></i> <span>Portfolio</span></li>
+            </ul>
+            <div class="user-section">
+                <div class="user-avatar">JD</div>
+                <div class="user-info">
+                    <h3>John Doe</h3>
+                    <p>Professional Trader</p>
+                </div>
+                <div class="user-status"></div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Page -->
+            <div class="page-content active" id="dashboard">
+                <div class="header">
+                    <h2>Trading Dashboard</h2>
+                    <div class="header-controls">
+                        <button class="btn" id="screenShareBtn">
+                            <i class="fas fa-desktop"></i> Screen Share
+                        </button>
+                        <div class="toggle-container">
+                            <span>Voice Alerts</span>
+                            <label class="toggle">
+                                <input type="checkbox" id="voiceToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="toggle-container">
+                            <span>Live Mode</span>
+                            <label class="toggle">
+                                <input type="checkbox" id="liveToggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-robot"></i> AI Assistant
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Signal Card -->
+                    <div class="card signal-card col-span-8">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-bolt"></i> Trading Signal</h3>
+                            <div class="card-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                        </div>
+                        <div class="signal-indicator">
+                            <div class="signal-pill signal-hold" id="signalPill">HOLD</div>
+                        </div>
+                        <div class="confidence-meter">
+                            <div class="confidence-value" id="confidenceScore">67%</div>
+                            <div class="meter">
+                                <div class="meter-fill" id="confidenceMeter" style="width: 67%"></div>
+                            </div>
+                        </div>
+                        <div class="explanation" id="explanationText">
+                            Market is consolidating between key support and resistance levels. Waiting for a breakout confirmation with volume increase.
+                        </div>
+                        <div class="risk-controls">
+                            <div class="risk-item">
+                                <div class="risk-label">Stop Loss</div>
+                                <div class="risk-value" id="stopLossValue">1.2345</div>
+                            </div>
+                            <div class="risk-item">
+                                <div class="risk-label">Take Profit</div>
+                                <div class="risk-value" id="takeProfitValue">1.2480</div>
+                            </div>
+                        </div>
+                        <div class="voice-alert">
+                            <div class="voice-icon">
+                                <i class="fas fa-volume-up"></i>
+                            </div>
+                            <div class="voice-text" id="voiceMessage">
+                                "Market: HOLD - Market consolidating with 67% confidence. Wait for breakout confirmation."
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Metrics -->
+                    <div class="card col-span-4">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-tachometer-alt"></i> Performance</h3>
+                            <div class="card-icon">
+                                <i class="fas fa-chart-pie"></i>
+                            </div>
+                        </div>
+                        <div class="metrics">
+                            <div class="metric">
+                                <div class="metric-value" id="winRate">76%</div>
+                                <div class="metric-label">Win Rate</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value" id="avgReturn">2.4%</div>
+                                <div class="metric-label">Avg. Return</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value" id="totalTrades">142</div>
+                                <div class="metric-label">Total Trades</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-value" id="sharpeRatio">1.8</div>
+                                <div class="metric-label">Sharpe Ratio</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Card -->
+                    <div class="card col-span-8">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-chart-line"></i> EUR/USD Live Chart</h3>
+                            <div class="card-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="priceChart"></canvas>
+                        </div>
+                        <div class="market-data">
+                            <div class="data-item">
+                                <div class="data-value" id="currentPrice">1.2382</div>
+                                <div class="data-label">Current Price</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-value positive" id="priceChange">+0.0024</div>
+                                <div class="data-label">Change</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-value positive" id="priceChangePercent">+0.19%</div>
+                                <div class="data-label">Change %</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-value" id="volume">1.24M</div>
+                                <div class="data-label">Volume</div>
+                            </div>
+                        </div>
+                        <div class="status-indicator">
+                            <div class="status-dot"></div>
+                            <span id="statusText">Connected to Live Market Data</span>
+                        </div>
+                    </div>
+
+                    <!-- Market Overview -->
+                    <div class="card col-span-4">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-globe"></i> Market Overview</h3>
+                            <div class="card-icon">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                        </div>
+                        <div class="market-overview">
+                            <div class="market-item">
+                                <div class="market-name">
+                                    <div class="market-icon">S&P</div>
+                                    S&P 500
+                                </div>
+                                <div class="market-value">4,523.45 <span class="positive">+0.34%</span></div>
+                            </div>
+                            <div class="market-item">
+                                <div class="market-name">
+                                    <div class="market-icon">XAU</div>
+                                    Gold
+                                </div>
+                                <div class="market-value">1,832.60 <span class="positive">+0.52%</span></div>
+                            </div>
+                            <div class="market-item">
+                                <div class="market-name">
+                                    <div class="market-icon">BTC</div>
+                                    BTC/USD
+                                </div>
+                                <div class="market-value">29,456.78 <span class="negative">-1.24%</span></div>
+                            </div>
+                            <div class="market-item">
+                                <div class="market-name">
+                                    <div class="market-icon">VIX</div>
+                                    VIX
+                                </div>
+                                <div class="market-value">14.23 <span class="negative">-2.15%</span></div>
+                            </div>
+                            <div class="market-item">
+                                <div class="market-name">
+                                    <div class="market-icon">DXY</div>
+                                    USD Index
+                                </div>
+                                <div class="market-value">102.45 <span class="positive">+0.12%</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trading Strategy -->
+                    <div class="card col-span-6">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-chess-knight"></i> Active Strategy</h3>
+                            <div class="card-icon">
+                                <i class="fas fa-chess-knight"></i>
+                            </div>
+                        </div>
+                        <div class="strategy-info">
+                            <div class="strategy-name">Momentum Breakout v3.2</div>
+                            <div class="strategy-desc">Advanced algorithm identifying breakout patterns with volume confirmation and RSI momentum. Optimized for EUR/USD 15min timeframe.</div>
+                            <div class="strategy-stats">
+                                <div class="stat">
+                                    <div class="stat-value">84%</div>
+                                    <div class="stat-label">Accuracy</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-value">1.7</div>
+                                    <div class="stat-label">Profit Factor</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-value">2.3</div>
+                                    <div class="stat-label">Avg Win/Loss</div>
+                                </div>
+                                <div class="stat">
+                                    <div class="stat-value">15min</div>
+                                    <div class="stat-label">Timeframe</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Activity -->
+                    <div class="card col-span-6">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-list"></i> Real-time Activity</h3>
+                            <div class="card-icon">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                        </div>
+                        <div class="activity-feed">
+                            <div class="activity-item">
+                                <div class="activity-icon activity-buy">
+                                    <i class="fas fa-arrow-up"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <div class="activity-title">BUY EUR/USD @ 1.2382</div>
+                                    <div class="activity-time">Just now</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon activity-sell">
+                                    <i class="fas fa-arrow-down"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <div class="activity-title">SELL GBP/USD @ 1.3020</div>
+                                    <div class="activity-time">2 minutes ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon activity-buy">
+                                    <i class="fas fa-arrow-up"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <div class="activity-title">BUY USD/JPY @ 149.25</div>
+                                    <div class="activity-time">5 minutes ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon activity-sell">
+                                    <i class="fas fa-arrow-down"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <div class="activity-title">SELL AUD/USD @ 0.6320</div>
+                                    <div class="activity-time">10 minutes ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon activity-buy">
+                                    <i class="fas fa-arrow-up"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <div class="activity-title">BUY EUR/GBP @ 0.8650</div>
+                                    <div class="activity-time">15 minutes ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="disclaimer">
+                    <span class="warning">DISCLAIMER:</span> This is not financial advice. Trading involves substantial risk of loss and is not suitable for every investor. Use only demo funds unless you understand and accept the risks involved. Past performance is not indicative of future results.
+                </div>
+            </div>
+
+            <!-- Other pages (Settings, Trade Execution, etc.) would go here -->
+            <!-- They are omitted for brevity but would follow the same pattern -->
+        </div>
+    </div>
+
+    <!-- Screen Share Modal -->
+    <div class="modal" id="screenShareModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-desktop"></i> Screen Sharing</h3>
+                <button class="close-modal" id="closeScreenShare">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+            
+            <div class="screen-share-container">
+                <video id="screenShareVideo" autoplay muted></video>
+                <div class="screen-share-placeholder" id="screenSharePlaceholder">
+                    <i class="fas fa-desktop"></i>
+                    <h3>Ready to Share Your Screen</h3>
+                    <p>Click "Start Sharing" to begin screen sharing your trading dashboard</p>
+                </div>
+            </div>
+            
+            <div class="screen-share-controls">
+                <button class="btn btn-primary" id="startScreenShare">
+                    <i class="fas fa-play"></i> Start Sharing
+                </button>
+                <button class="btn btn-danger" id="stopScreenShare" style="display: none;">
+                    <i class="fas fa-stop"></i> Stop Sharing
+                </button>
+                <button class="btn" id="toggleAudio">
+                    <i class="fas fa-volume-up"></i> Toggle Audio
+                </button>
+            </div>
+            
+            <div class="mobile-instructions">
+                <h4><i class="fas fa-mobile-alt"></i> Mobile Instructions</h4>
+                <p>On mobile devices, screen sharing works best with recent versions of Chrome, Firefox, or Safari. Make sure you have the latest browser version installed for the best experience.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const signalPill = document.getElementById('signalPill');
+        const confidenceScore = document.getElementById('confidenceScore');
+        const confidenceMeter = document.getElementById('confidenceMeter');
+        const explanationText = document.getElementById('explanationText');
+        const stopLossValue = document.getElementById('stopLossValue');
+        const takeProfitValue = document.getElementById('takeProfitValue');
+        const voiceMessage = document.getElementById('voiceMessage');
+        const voiceToggle = document.getElementById('voiceToggle');
+        const liveToggle = document.getElementById('liveToggle');
+        const screenShareBtn = document.getElementById('screenShareBtn');
+        const statusDot = document.querySelector('.status-dot');
+        const statusText = document.getElementById('statusText');
+        const currentPrice = document.getElementById('currentPrice');
+        const priceChange = document.getElementById('priceChange');
+        const priceChangePercent = document.getElementById('priceChangePercent');
+        
+        // Screen Share Elements
+        const screenShareModal = document.getElementById('screenShareModal');
+        const screenShareVideo = document.getElementById('screenShareVideo');
+        const screenSharePlaceholder = document.getElementById('screenSharePlaceholder');
+        const startScreenShareBtn = document.getElementById('startScreenShare');
+        const stopScreenShareBtn = document.getElementById('stopScreenShare');
+        const closeScreenShareBtn = document.getElementById('closeScreenShare');
+        const toggleAudioBtn = document.getElementById('toggleAudio');
+        
+        // Navigation Elements
+        const navLinks = document.querySelectorAll('.nav-links li');
+        const pageContents = document.querySelectorAll('.page-content');
+        
+        // Chart setup
+        const chartCanvas = document.getElementById('priceChart');
+        const ctx = chartCanvas.getContext('2d');
+        
+        // Initialize charts
+        let priceChart;
+        let screenShareStream = null;
+        let isAudioEnabled = true;
+        
+        function initChart() {
+            // Generate realistic price data
+            const labels = [];
+            const data = [];
+            
+            let currentPrice = 1.2350;
+            for (let i = 100; i >= 0; i--) {
+                labels.push(i + 'm');
+                
+                // Random walk with slight upward bias
+                const change = (Math.random() - 0.48) * 0.002;
+                currentPrice += change;
+                data.push(currentPrice);
+            }
+            
+            const chartData = {
+                labels: labels,
+                datasets: [{
+                    label: 'EUR/USD',
+                    data: data,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            };
+            
+            const config = {
+                type: 'line',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleColor: '#e2e8f0',
+                            bodyColor: '#e2e8f0',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return `Price: ${context.parsed.y.toFixed(4)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                maxTicksLimit: 8
+                            }
+                        },
+                        y: {
+                            position: 'right',
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: function(value) {
+                                    return value.toFixed(4);
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    }
+                }
+            };
+            
+            priceChart = new Chart(ctx, config);
+        }
+        
+        // Navigation functionality
+        function setupNavigation() {
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const pageId = this.getAttribute('data-page');
+                    
+                    // Update active nav link
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding page
+                    pageContents.forEach(page => {
+                        page.classList.remove('active');
+                        if (page.id === pageId) {
+                            page.classList.add('active');
+                        }
+                    });
+                    
+                    // Update header title
+                    const headerTitle = document.querySelector('.header h2');
+                    headerTitle.textContent = this.querySelector('span').textContent;
+                });
+            });
+        }
+        
+        // Screen Sharing functionality - Mobile Optimized
+        async function startScreenSharing() {
+            try {
+                // Check if screen sharing is supported
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+                    alert('Screen sharing is not supported on this device/browser. Please try using Chrome, Firefox, or Safari on a recent version.');
+                    return;
+                }
+                
+                // Configure options for mobile compatibility
+                const displayMediaOptions = {
+                    video: {
+                        cursor: 'always',
+                        displaySurface: 'browser' // Better mobile support
+                    },
+                    audio: isAudioEnabled,
+                    // Mobile-specific optimizations
+                    preferCurrentTab: false, // Allow selection of any screen/window
+                    surfaceSwitching: 'include' // Include switching between surfaces
+                };
+                
+                // Show the modal before starting screen capture
+                screenShareModal.classList.add('active');
+                
+                // Get screen stream
+                screenShareStream = await navigator.mediaDevices.getDisplayMedia(displayMediaOptions);
+                
+                // Set up video element
+                screenShareVideo.srcObject = screenShareStream;
+                screenSharePlaceholder.style.display = 'none';
+                screenShareVideo.style.display = 'block';
+                
+                // Update UI
+                startScreenShareBtn.style.display = 'none';
+                stopScreenShareBtn.style.display = 'flex';
+                screenShareBtn.innerHTML = '<i class="fas fa-stop"></i> Stop Sharing';
+                
+                // Handle when user stops sharing via browser UI
+                screenShareStream.getTracks().forEach(track => {
+                    track.onended = () => {
+                        stopScreenSharing();
+                    };
+                });
+                
+            } catch (err) {
+                console.error('Screen sharing failed:', err);
+                
+                // User-friendly error messages for mobile
+                let errorMessage = 'Could not start screen sharing. ';
+                
+                if (err.name === 'NotAllowedError') {
+                    errorMessage += 'Permission denied. Please allow screen sharing when prompted.';
+                } else if (err.name === 'NotFoundError') {
+                    errorMessage += 'No screen/window available for sharing.';
+                } else if (err.name === 'NotSupportedError') {
+                    errorMessage += 'Screen sharing is not supported by your browser.';
+                } else {
+                    errorMessage += 'Please check your browser permissions and try again.';
+                }
+                
+                alert(errorMessage);
+                screenShareModal.classList.remove('active');
+            }
+        }
+        
+        function stopScreenSharing() {
+            if (screenShareStream) {
+                screenShareStream.getTracks().forEach(track => track.stop());
+                screenShareStream = null;
+            }
+            
+            // Reset UI
+            screenShareVideo.srcObject = null;
+            screenShareVideo.style.display = 'none';
+            screenSharePlaceholder.style.display = 'flex';
+            startScreenShareBtn.style.display = 'flex';
+            stopScreenShareBtn.style.display = 'none';
+            screenShareModal.classList.remove('active');
+            screenShareBtn.innerHTML = '<i class="fas fa-desktop"></i> Screen Share';
+        }
+        
+        function toggleAudio() {
+            isAudioEnabled = !isAudioEnabled;
+            if (screenShareStream) {
+                screenShareStream.getAudioTracks().forEach(track => {
+                    track.enabled = isAudioEnabled;
+                });
+            }
+            toggleAudioBtn.innerHTML = isAudioEnabled ? 
+                '<i class="fas fa-volume-up"></i> Mute Audio' : 
+                '<i class="fas fa-volume-mute"></i> Unmute Audio';
+        }
+        
+        // Update trading signal
+        function updateSignal(signal, confidence, explanation, stopLoss, takeProfit) {
+            // Update signal pill
+            signalPill.textContent = signal;
+            signalPill.className = 'signal-pill';
+            
+            if (signal === 'BUY') {
+                signalPill.classList.add('signal-buy');
+            } else if (signal === 'SELL') {
+                signalPill.classList.add('signal-sell');
+            } else {
+                signalPill.classList.add('signal-hold');
+            }
+            
+            // Update confidence
+            confidenceScore.textContent = `${confidence}%`;
+            confidenceMeter.style.width = `${confidence}%`;
+            
+            // Update explanation
+            explanationText.textContent = explanation;
+            
+            // Update risk controls
+            stopLossValue.textContent = stopLoss;
+            takeProfitValue.textContent = takeProfit;
+            
+            // Update voice message
+            const voiceText = `Market: ${signal} EUR/USD - ${explanation} with ${confidence}% confidence. Stop loss at ${stopLoss}, take profit at ${takeProfit}.`;
+            voiceMessage.textContent = `"${voiceText}"`;
+            
+            // Speak the alert if voice is enabled
+            if (voiceToggle.checked) {
+                speakAlert(voiceText);
+            }
+        }
+        
+        // Text-to-speech function
+        function speakAlert(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1.0;
+                utterance.volume = 0.8;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Update price data
+        function updatePriceData() {
+            const lastPrice = parseFloat(currentPrice.textContent);
+            const change = (Math.random() - 0.5) * 0.003;
+            const newPrice = lastPrice + change;
+            const changePercent = (change / lastPrice) * 100;
+            
+            currentPrice.textContent = newPrice.toFixed(4);
+            
+            if (change >= 0) {
+                priceChange.textContent = `+${change.toFixed(4)}`;
+                priceChange.className = 'data-value positive';
+                priceChangePercent.textContent = `+${changePercent.toFixed(2)}%`;
+                priceChangePercent.className = 'data-value positive';
+            } else {
+                priceChange.textContent = change.toFixed(4);
+                priceChange.className = 'data-value negative';
+                priceChangePercent.textContent = `${changePercent.toFixed(2)}%`;
+                priceChangePercent.className = 'data-value negative';
+            }
+            
+            // Update chart
+            if (priceChart && priceChart.data && priceChart.data.datasets[0]) {
+                const newData = priceChart.data.datasets[0].data;
+                const newLabels = priceChart.data.labels;
+                
+                // Remove first data point and label
+                newData.shift();
+                newLabels.shift();
+                
+                // Add new data point and label
+                newLabels.push('0m');
+                newData.push(newPrice);
+                
+                priceChart.update('none');
+            }
+        }
+        
+        // Generate random trading signals for demo
+        function generateRandomSignal() {
+            const signals = [
+                {
+                    signal: 'BUY',
+                    confidence: Math.floor(Math.random() * 20) + 75, // 75-94%
+                    explanation: 'Strong bullish momentum with high volume breakout above resistance at 1.2400. RSI indicates positive momentum with no divergence.',
+                    stopLoss: (1.2345 + Math.random() * 0.001).toFixed(4),
+                    takeProfit: (1.2480 + Math.random() * 0.002).toFixed(4)
+                },
+                {
+                    signal: 'SELL',
+                    confidence: Math.floor(Math.random() * 20) + 75, // 75-94%
+                    explanation: 'Price rejected at key resistance level with bearish divergence on RSI. Volume confirms selling pressure at 1.2420.',
+                    stopLoss: (1.2450 + Math.random() * 0.001).toFixed(4),
+                    takeProfit: (1.2320 - Math.random() * 0.002).toFixed(4)
+                },
+                {
+                    signal: 'HOLD',
+                    confidence: Math.floor(Math.random() * 20) + 65, // 65-84%
+                    explanation: 'Market is consolidating between key support and resistance levels. Waiting for a breakout confirmation with volume increase.',
+                    stopLoss: (1.2345 + Math.random() * 0.001).toFixed(4),
+                    takeProfit: (1.2480 + Math.random() * 0.002).toFixed(4)
+                }
+            ];
+            
+            return signals[Math.floor(Math.random() * signals.length)];
+        }
+        
+        // Simulate live market updates
+        function simulateMarketUpdates() {
+            const signal = generateRandomSignal();
+            updateSignal(
+                signal.signal,
+                signal.confidence,
+                signal.explanation,
+                signal.stopLoss,
+                signal.takeProfit
+            );
+            
+            // Schedule next update (every 5-15 seconds)
+            const nextUpdate = Math.floor(Math.random() * 10000) + 5000;
+            setTimeout(simulateMarketUpdates, nextUpdate);
+        }
+        
+        // Event listeners
+        screenShareBtn.addEventListener('click', () => {
+            if (screenShareStream) {
+                stopScreenSharing();
+            } else {
+                startScreenSharing();
+            }
+        });
+        
+        startScreenShareBtn.addEventListener('click', startScreenSharing);
+        stopScreenShareBtn.addEventListener('click', stopScreenSharing);
+        closeScreenShareBtn.addEventListener('click', stopScreenSharing);
+        toggleAudioBtn.addEventListener('click', toggleAudio);
+        
+        liveToggle.addEventListener('change', function() {
+            if (this.checked) {
+                statusDot.classList.remove('offline');
+                statusText.textContent = 'Connected to Live Market Data';
+            } else {
+                statusDot.classList.add('offline');
+                statusText.textContent = 'Demo Mode - Simulated Data';
+            }
+        });
+        
+        // Initialize
+        window.addEventListener('resize', function() {
+            if (priceChart) {
+                priceChart.resize();
+            }
+        });
+        
+        // Initialize charts and navigation
+        initChart();
+        setupNavigation();
+        
+        // Update price every 2 seconds
+        setInterval(updatePriceData, 2000);
+        
+        // Start signal simulation
+        simulateMarketUpdates();
+        
+        // Add some random activity updates
+        setInterval(() => {
+            const activities = document.querySelector('.activity-feed');
+            if (activities) {
+                const newActivity = document.createElement('div');
+                newActivity.className = 'activity-item';
+                
+                const isBuy = Math.random() > 0.5;
+                const pairs = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD'];
+                const pair = pairs[Math.floor(Math.random() * pairs.length)];
+                const price = (1.2 + Math.random() * 0.1).toFixed(4);
+                
+                newActivity.innerHTML = `
+                    <div class="activity-icon ${isBuy ? 'activity-buy' : 'activity-sell'}">
+                        <i class="fas fa-arrow-${isBuy ? 'up' : 'down'}"></i>
+                    </div>
+                    <div class="activity-info">
+                        <div class="activity-title">${isBuy ? 'BUY' : 'SELL'} ${pair} @ ${price}</div>
+                        <div class="activity-time">Just now</div>
+                    </div>
+                `;
+                
+                // Add to top and remove last if more than 5
+                activities.insertBefore(newActivity, activities.firstChild);
+                if (activities.children.length > 5) {
+                    activities.removeChild(activities.lastChild);
+                }
+            }
+        }, 10000);
+        
+        // Mobile-specific optimizations
+        document.addEventListener('touchstart', function() {}, { passive: true });
+        
+        // Prevent zoom on double-tap for better mobile experience
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
